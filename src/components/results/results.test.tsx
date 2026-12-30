@@ -1,6 +1,6 @@
 import type { Recommendation } from "@/domain";
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, test } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { describe, expect, test } from "vitest";
 import {
   count,
   headline,
@@ -10,9 +10,6 @@ import {
   summary,
 } from "./copy";
 import { ResultsPanel } from "./results-panel";
-
-// Vitest runs without globals, so Testing Library does not clean up by itself.
-afterEach(cleanup);
 
 const easter: Recommendation = {
   start: "2027-03-20",

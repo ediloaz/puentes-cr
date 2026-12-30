@@ -1,9 +1,7 @@
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, expect, test, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { expect, test, vi } from "vitest";
 
-// Vitest runs without globals, so Testing Library does not clean up by itself.
-afterEach(cleanup);
-
+// `next/font` calls only work inside the Next.js compiler, not in Vitest.
 vi.mock("./fonts", () => ({
   fraunces: { variable: "font-fraunces" },
   jakarta: { variable: "font-jakarta" },

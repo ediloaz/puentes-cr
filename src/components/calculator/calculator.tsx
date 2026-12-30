@@ -3,9 +3,12 @@
 import { buildMonth, monthsBetween } from "@/components/calendar/model";
 import { PeriodCalendar } from "@/components/calendar/period-calendar";
 import { rangeSentence } from "@/components/results/copy";
-import { ResultsPanel } from "@/components/results/results-panel";
+import {
+  ResultsPanel,
+  type PickSource,
+} from "@/components/results/results-panel";
 import { recommendVacations, type IsoDate } from "@/domain";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { CalculatorForm } from "./calculator-form";
 import {
   DEFAULT_CONFIG,
@@ -14,6 +17,7 @@ import {
   toPlanInput,
   type CalculatorConfig,
 } from "./config";
+import { revealIfHidden } from "./reveal";
 
 /**
  * Root of the calculator island. The result is a pure function of the
@@ -25,6 +29,7 @@ export function Calculator() {
   /** Start date of the recommendation on the calendar; the best one if missing. */
   const [shownStart, setShownStart] = useState<IsoDate | null>(null);
   const [changed, setChanged] = useState(false);
+  const calendarRef = useRef<HTMLDivElement>(null);
 
   const holidays = holidaysOf(config.year);
   const recommendations = useMemo(
@@ -49,6 +54,13 @@ export function Calculator() {
     return refs.map((ref) => buildMonth(ref, rules, shown));
   }, [config, shown]);
 
+  const show = (index: number, via: PickSource) => {
+    setShownStart(recommendations[index]?.start ?? null);
+    // On narrow screens the calendar sits below the results: bring it into
+    // view for a tap, but leave the page still for the arrow keys.
+    if (via === "pointer") revealIfHidden(calendarRef.current);
+  };
+
   const update = (patch: Partial<CalculatorConfig>) => {
     setConfig((current) => ({ ...current, ...patch }));
     setChanged(true);
@@ -62,10 +74,13 @@ export function Calculator() {
       <ResultsPanel
         recommendations={recommendations}
         shownIndex={shownIndex}
-        onShow={(index) => setShownStart(recommendations[index]?.start ?? null)}
+        onShow={show}
         animate={changed}
       />
-      <div className="md:col-start-2 lg:col-start-auto">
+      <div
+        ref={calendarRef}
+        className="scroll-mt-4 md:col-start-2 lg:col-start-auto"
+      >
         <PeriodCalendar
           months={months}
           eyebrow={

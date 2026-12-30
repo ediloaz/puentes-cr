@@ -1,18 +1,14 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { Button } from "./button";
-import { Checkbox } from "./checkbox";
 import { Chip } from "./chip";
 import { DAY_STATE_ORDER, DAY_STATES, DayLegend } from "./day-state";
 import { NumberStepper } from "./number-stepper";
 import { Section } from "./section";
 import { SegmentedControl } from "./segmented-control";
 import { Switch } from "./switch";
-
-// Vitest runs without globals, so Testing Library does not clean up by itself.
-afterEach(cleanup);
 
 function StatefulStepper({ initial = 3 }: { initial?: number }) {
   const [value, setValue] = useState(initial);
@@ -103,7 +99,7 @@ describe("SegmentedControl", () => {
   });
 });
 
-describe("Switch and Checkbox", () => {
+describe("Switch", () => {
   test("the switch toggles with Space and Enter", async () => {
     const user = userEvent.setup();
     function Stateful() {
@@ -128,21 +124,6 @@ describe("Switch and Checkbox", () => {
     expect(toggle.getAttribute("aria-checked")).toBe("false");
     await user.keyboard("{Enter}");
     expect(toggle.getAttribute("aria-checked")).toBe("true");
-  });
-
-  test("the checkbox toggles with Space", async () => {
-    const user = userEvent.setup();
-    const onChange = vi.fn();
-    render(
-      <Checkbox label="Viernes Santo" checked={false} onChange={onChange} />,
-    );
-
-    await user.tab();
-    expect(document.activeElement).toBe(
-      screen.getByRole("checkbox", { name: "Viernes Santo" }),
-    );
-    await user.keyboard(" ");
-    expect(onChange).toHaveBeenCalledWith(true);
   });
 });
 

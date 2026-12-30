@@ -1,14 +1,13 @@
 import { rangePhrase } from "@/components/results/copy";
 import { recommendVacations } from "@/domain";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderToString } from "react-dom/server";
-import { afterEach, describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { Calculator } from "./calculator";
 import { DEFAULT_CONFIG, toPlanInput } from "./config";
 
-// Vitest runs without globals, so Testing Library does not clean up by itself.
-afterEach(cleanup);
+type User = ReturnType<typeof userEvent.setup>;
 
 const bestResult = () =>
   screen
@@ -25,6 +24,12 @@ const vacationDays = () =>
   within(calendar())
     .queryAllByRole("button", { name: /: vacación sugerida/ })
     .map((button) => button.getAttribute("aria-label"));
+
+/** Plans within one month: "Un mes", then the month in its select. */
+async function chooseMonth(user: User, month: string) {
+  await user.click(screen.getByRole("radio", { name: "Un mes" }));
+  await user.selectOptions(screen.getByLabelText("Mes"), month);
+}
 
 function expectBest(headline: string, range: string, requested: string) {
   const best = within(bestResult());
@@ -77,7 +82,7 @@ describe("acceptance cases from the interface", () => {
   test("March, Monday to Friday, 3 days: request 22 to 24 for 9 days", async () => {
     const user = userEvent.setup();
     render(<Calculator />);
-    await user.selectOptions(screen.getByLabelText("Rango"), "3");
+    await chooseMonth(user, "3");
 
     expectBest(
       "¡Disfrutá 9 días libres usando solamente 3 días de vacaciones!",
@@ -89,7 +94,7 @@ describe("acceptance cases from the interface", () => {
   test("March, Monday to Saturday: 21 to 26 March, 6 days", async () => {
     const user = userEvent.setup();
     render(<Calculator />);
-    await user.selectOptions(screen.getByLabelText("Rango"), "3");
+    await chooseMonth(user, "3");
     await user.click(screen.getByRole("radio", { name: "Lunes a sábado" }));
 
     expectBest(
@@ -104,7 +109,7 @@ describe("acceptance cases from the interface", () => {
   test("August, Monday to Friday, 1 day: request 30 for 4 days", async () => {
     const user = userEvent.setup();
     render(<Calculator />);
-    await user.selectOptions(screen.getByLabelText("Rango"), "8");
+    await chooseMonth(user, "8");
     await user.click(screen.getByRole("button", { name: "Un día menos" }));
     await user.click(screen.getByRole("button", { name: "Un día menos" }));
 
@@ -116,6 +121,34 @@ describe("acceptance cases from the interface", () => {
     expect(vacationDays()).toEqual([
       "lunes 30 de agosto de 2027: vacación sugerida",
     ]);
+  });
+});
+
+describe("range", () => {
+  test("the month select shows only for a single month", async () => {
+    const user = userEvent.setup();
+    render(<Calculator />);
+    expect(screen.getByRole("group", { name: "Rango" })).toBeDefined();
+    expect(
+      (screen.getByRole("radio", { name: "Todo el año" }) as HTMLInputElement)
+        .checked,
+    ).toBe(true);
+    expect(screen.queryByLabelText("Mes")).toBeNull();
+
+    await chooseMonth(user, "8");
+    expect(bestResult().textContent).toContain("de agosto de 2027.");
+
+    await user.click(screen.getByRole("radio", { name: "Todo el año" }));
+    expect(screen.queryByLabelText("Mes")).toBeNull();
+    expectBest(
+      "¡Disfrutá 9 días libres usando solamente 3 días de vacaciones!",
+      "Del sábado 20 al domingo 28 de marzo de 2027.",
+      "22, 23 y 24 de marzo",
+    );
+
+    // Back to a single month, the last month chosen is restored.
+    await user.click(screen.getByRole("radio", { name: "Un mes" }));
+    expect((screen.getByLabelText("Mes") as HTMLSelectElement).value).toBe("8");
   });
 });
 
@@ -190,7 +223,16 @@ describe("keyboard", () => {
     await user.tab();
     expect(document.activeElement).toBe(screen.getByLabelText("Año"));
     await user.tab();
-    expect(document.activeElement).toBe(screen.getByLabelText("Rango"));
+    expect(document.activeElement).toBe(
+      screen.getByRole("radio", { name: "Todo el año" }),
+    );
+    await user.keyboard("{ArrowRight}");
+    expect(
+      (screen.getByRole("radio", { name: "Un mes" }) as HTMLInputElement)
+        .checked,
+    ).toBe(true);
+    await user.tab();
+    expect(document.activeElement).toBe(screen.getByLabelText("Mes"));
 
     await user.tab();
     expect(document.activeElement).toBe(
@@ -221,7 +263,7 @@ describe("keyboard", () => {
 
     await user.tab();
     expect(document.activeElement).toBe(
-      screen.getByRole("checkbox", { name: /Año Nuevo/ }),
+      screen.getByRole("switch", { name: "Año Nuevo" }),
     );
     await user.keyboard(" ");
     expect(screen.getByText("1 de 12 activos")).toBeDefined();
@@ -260,5 +302,73 @@ describe("keyboard", () => {
     expect(document.activeElement?.getAttribute("data-date")).toBe(
       "2027-03-29",
     );
+  });
+});
+
+describe("bringing the calendar into view", () => {
+  /** Puts the calendar below the fold of an 800 px viewport. */
+  function calendarOutOfView() {
+    const scrollIntoView = vi.fn();
+    Object.defineProperty(HTMLElement.prototype, "scrollIntoView", {
+      configurable: true,
+      value: scrollIntoView,
+    });
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(
+      DOMRect.fromRect({ x: 0, y: 1400, width: 360, height: 700 }),
+    );
+    vi.stubGlobal("innerHeight", 800);
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn((query: string) => ({ matches: reducedMotion, media: query })),
+    );
+    return scrollIntoView;
+  }
+
+  let reducedMotion = false;
+
+  afterEach(() => {
+    reducedMotion = false;
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
+  });
+
+  const alternativePicks = () =>
+    screen.getAllByRole("radio", { name: /Ver en el calendario/ });
+
+  test("a tap on an alternative scrolls to the hidden calendar", async () => {
+    const scrollIntoView = calendarOutOfView();
+    const user = userEvent.setup();
+    render(<Calculator />);
+
+    await user.click(alternativePicks()[1] as HTMLElement);
+    expect(scrollIntoView).toHaveBeenCalledWith({
+      behavior: "smooth",
+      block: "start",
+    });
+  });
+
+  test("without animation when reduced motion is preferred", async () => {
+    reducedMotion = true;
+    const scrollIntoView = calendarOutOfView();
+    const user = userEvent.setup();
+    render(<Calculator />);
+
+    await user.click(alternativePicks()[1] as HTMLElement);
+    expect(scrollIntoView).toHaveBeenCalledWith({
+      behavior: "auto",
+      block: "start",
+    });
+  });
+
+  test("the arrow keys never move the page", async () => {
+    const scrollIntoView = calendarOutOfView();
+    const user = userEvent.setup();
+    render(<Calculator />);
+
+    alternativePicks()[0]?.focus();
+    await user.keyboard("{ArrowDown}{ArrowDown}{ArrowUp}");
+    expect((alternativePicks()[1] as HTMLInputElement).checked).toBe(true);
+    expect(scrollIntoView).not.toHaveBeenCalled();
   });
 });

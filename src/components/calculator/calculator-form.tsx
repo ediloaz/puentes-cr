@@ -8,9 +8,10 @@ import {
   MONTH_NAMES,
   isMonthNumber,
   type Holiday,
+  type MonthNumber,
   type WorkWeek,
 } from "@/domain";
-import { useId } from "react";
+import { useId, useState } from "react";
 import type { CalculatorConfig } from "./config";
 import { HolidayPicker } from "./holiday-picker";
 import { SelectField, type SelectOption } from "./select-field";
@@ -21,20 +22,24 @@ export interface CalculatorFormProps {
   onChange: (patch: Partial<CalculatorConfig>) => void;
 }
 
-const WHOLE_YEAR = "year";
+type RangeKind = "year" | "month";
+
+const RANGE_OPTIONS: { value: RangeKind; label: string }[] = [
+  { value: "year", label: "Todo el año" },
+  { value: "month", label: "Un mes" },
+];
 
 const YEAR_OPTIONS: SelectOption<string>[] = AVAILABLE_YEARS.map((year) => ({
   value: String(year),
   label: String(year),
 }));
 
-const RANGE_OPTIONS: SelectOption<string>[] = [
-  { value: WHOLE_YEAR, label: "Todo el año" },
-  ...MONTH_NAMES.map((name, index) => ({
+const MONTH_OPTIONS: SelectOption<string>[] = MONTH_NAMES.map(
+  (name, index) => ({
     value: String(index + 1),
     label: name.charAt(0).toUpperCase() + name.slice(1),
-  })),
-];
+  }),
+);
 
 const WORK_WEEK_OPTIONS: { value: WorkWeek; label: string }[] = [
   { value: "mon-fri", label: "Lunes a viernes" },
@@ -50,10 +55,18 @@ export function CalculatorForm({
   onChange,
 }: CalculatorFormProps) {
   const titleId = useId();
+  /** Month restored when the person goes back to "Un mes". */
+  const [lastMonth, setLastMonth] = useState<MonthNumber>(config.month ?? 1);
 
-  const changeRange = (value: string) => {
+  const changeRange = (kind: RangeKind) => {
+    onChange({ month: kind === "month" ? lastMonth : null });
+  };
+
+  const changeMonth = (value: string) => {
     const month = Number(value);
-    onChange({ month: isMonthNumber(month) ? month : null });
+    if (!isMonthNumber(month)) return;
+    setLastMonth(month);
+    onChange({ month });
   };
 
   return (
@@ -79,13 +92,21 @@ export function CalculatorForm({
             options={YEAR_OPTIONS}
             onChange={(year) => onChange({ year: Number(year) })}
           />
-          <SelectField
+          <SegmentedControl
             label="Rango"
-            value={config.month === null ? WHOLE_YEAR : String(config.month)}
+            value={config.month === null ? "year" : "month"}
             options={RANGE_OPTIONS}
             onChange={changeRange}
           />
         </div>
+        {config.month === null ? null : (
+          <SelectField
+            label="Mes"
+            value={String(config.month)}
+            options={MONTH_OPTIONS}
+            onChange={changeMonth}
+          />
+        )}
         <SegmentedControl
           label="Jornada"
           value={config.workWeek}

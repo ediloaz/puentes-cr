@@ -1,7 +1,5 @@
 export { Button, buttonClasses } from "./button";
 export type { ButtonProps, ButtonSize, ButtonVariant } from "./button";
-export { Checkbox } from "./checkbox";
-export type { CheckboxProps } from "./checkbox";
 export { Chip } from "./chip";
 export type { ChipProps, ChipTone } from "./chip";
 export { Container } from "./container";

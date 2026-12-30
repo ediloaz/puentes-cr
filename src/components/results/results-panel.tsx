@@ -5,7 +5,7 @@ import { Chip, cx } from "@/components/ui";
 import type { Recommendation } from "@/domain";
 import { Star } from "lucide-react";
 import type { ReactNode } from "react";
-import { useId } from "react";
+import { useId, useRef } from "react";
 import {
   count,
   headline,
@@ -21,10 +21,16 @@ export interface ResultsPanelProps {
   recommendations: readonly Recommendation[];
   /** Index of the recommendation drawn on the calendar. */
   shownIndex: number;
-  onShow: (index: number) => void;
+  /**
+   * A recommendation was picked for the calendar. `pointer` tells a click or
+   * tap apart from the arrow keys, which must never move the page.
+   */
+  onShow: (index: number, via: PickSource) => void;
   /** Fades the best result in when it changes; never on the first paint. */
   animate?: boolean;
 }
+
+export type PickSource = "pointer" | "keyboard";
 
 /** Signature of a recommendation, stable while the result does not change. */
 const keyOf = ({ start, end }: Recommendation) => `${start}_${end}`;
@@ -36,6 +42,9 @@ export function ResultsPanel({
   animate = false,
 }: ResultsPanelProps) {
   const groupName = useId();
+  // Arrow keys also fire a click on radios, so the last input that reached
+  // the panel tells a tap apart from the keyboard.
+  const lastInput = useRef<PickSource>("keyboard");
   const [best, ...alternatives] = recommendations;
   if (!best) return <EmptyResults />;
 
@@ -45,13 +54,21 @@ export function ResultsPanel({
       <CalendarPick
         name={groupName}
         checked={shownIndex === index}
-        onSelect={() => onShow(index)}
+        onSelect={() => onShow(index, lastInput.current)}
         range={rangePhrase(recommendation)}
       />
     ) : null;
 
   return (
-    <div className="flex min-w-0 flex-col gap-6">
+    <div
+      className="flex min-w-0 flex-col gap-6"
+      onPointerDownCapture={() => {
+        lastInput.current = "pointer";
+      }}
+      onKeyDownCapture={() => {
+        lastInput.current = "keyboard";
+      }}
+    >
       <BestResult
         recommendation={best}
         animate={animate}

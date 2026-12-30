@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Checkbox, cx } from "@/components/ui";
+import { Button, Switch, cx } from "@/components/ui";
 import {
   getWeekday,
   MONTH_NAMES,
@@ -93,7 +93,7 @@ export function HolidayPicker({
         <ul className="mt-2">
           {holidays.map((holiday) => (
             <li key={holiday.id}>
-              <Checkbox
+              <Switch
                 label={holiday.name}
                 description={shortDate(holiday.date)}
                 checked={!worked.has(holiday.id)}

@@ -108,8 +108,10 @@ interface MonthGridProps {
 
 function MonthGrid({ month, tabStop, onActivate, onKeyDown }: MonthGridProps) {
   return (
-    <table className="w-full table-fixed border-separate border-spacing-0">
-      <caption className="mb-2 text-left font-display text-lg font-semibold text-ink capitalize">
+    // Below `sm` the grid borrows half of the page gutter so that every day
+    // stays a 44 px target on a 360 px screen.
+    <table className="-mx-2 w-[calc(100%+1rem)] table-fixed border-separate border-spacing-0 sm:mx-0 sm:w-full">
+      <caption className="mb-2 px-2 text-left font-display text-lg font-semibold text-ink capitalize sm:px-0">
         {month.title}
       </caption>
       <thead>
@@ -172,7 +174,7 @@ function DayCell({
   const { icon: Icon, cellClassName } = DAY_STATES[day.state];
 
   return (
-    <td className="relative p-1">
+    <td className="relative px-0.5 py-1 sm:p-1">
       {day.inPeriod ? (
         <span
           aria-hidden
