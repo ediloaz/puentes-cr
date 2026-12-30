@@ -1,5 +1,5 @@
 import { LogoMark } from "./logo";
-import { OG_FONT_FAMILY } from "./og-fonts";
+import { OG_FONT_FAMILY, OG_TEXT_FONT_FAMILY } from "./og-fonts";
 
 /** Literal colors: CSS variables do not reach the image renderer. */
 const COLORS = {
@@ -16,7 +16,9 @@ export const OG_SIZE = { width: 1200, height: 630 } as const;
 
 /**
  * Social card rendered at build time: the brand, the page title and a quiet
- * coastline, in the display face (`ogFonts`). Layout uses only flexbox, the subset the renderer supports.
+ * coastline, in the faces of the site (`ogFonts`): the display face for the
+ * brand and the title, the text face for the subtitle. Layout uses only
+ * flexbox, the subset the renderer supports.
  */
 export function OgCard({
   title,
@@ -74,6 +76,7 @@ export function OgCard({
         <div
           style={{
             marginTop: 24,
+            fontFamily: OG_TEXT_FONT_FAMILY,
             fontSize: 32,
             fontWeight: 400,
             lineHeight: 1.3,
