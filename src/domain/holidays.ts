@@ -1,6 +1,6 @@
 import { HOLIDAY_YEARS, type HolidayYear } from "@/data/holidays";
 
-export type { Holiday, HolidayYear } from "@/data/holidays";
+export type { Holiday, HolidayPay, HolidayYear } from "@/data/holidays";
 
 /** Years with official holiday data, oldest first. */
 export const AVAILABLE_YEARS: readonly number[] = HOLIDAY_YEARS.map(

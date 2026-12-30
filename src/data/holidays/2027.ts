@@ -1,10 +1,15 @@
 import type { HolidayYear } from "./types";
 
-/** Costa Rica 2027, as published by the Ministry of Labor (MTSS). */
+/**
+ * Costa Rica 2027, as published by the Ministry of Labor (MTSS). Dates and pay
+ * classification come from the table on page 1 of the document.
+ */
 export const holidays2027: HolidayYear = {
   year: 2027,
   source: {
     url: "https://www.mtss.go.cr/temas-laborales/feriados/feriados_calendario_2027.pdf",
+    reference: "CARTA-FP-MTSS-DAJ-DALR-566-2026",
+    publishedOn: "2026-11-30",
     consultedOn: "2026-12-29",
   },
   holidays: [
@@ -49,4 +54,18 @@ export const holidays2027: HolidayYear = {
     },
     { id: "navidad", date: "2027-12-25", name: "Navidad" },
   ],
+  pay: {
+    "ano-nuevo": "mandatory",
+    "jueves-santo": "mandatory",
+    "viernes-santo": "mandatory",
+    "juan-santamaria": "mandatory",
+    "dia-del-trabajo": "mandatory",
+    "anexion-de-nicoya": "mandatory",
+    "virgen-de-los-angeles": "optional",
+    "dia-de-la-madre": "mandatory",
+    "persona-negra": "optional",
+    independencia: "mandatory",
+    "abolicion-del-ejercito": "optional",
+    navidad: "mandatory",
+  },
 };

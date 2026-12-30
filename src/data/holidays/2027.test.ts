@@ -41,6 +41,17 @@ test("records its official source", () => {
   expect(holidays2027.year).toBe(2027);
   expect(holidays2027.source).toEqual({
     url: "https://www.mtss.go.cr/temas-laborales/feriados/feriados_calendario_2027.pdf",
+    reference: "CARTA-FP-MTSS-DAJ-DALR-566-2026",
+    publishedOn: "2026-11-30",
     consultedOn: "2026-12-29",
   });
+});
+
+test("classifies the pay of every holiday as page 1 of the source does", () => {
+  const ids = holidays2027.holidays.map(({ id }) => id);
+  expect(Object.keys(holidays2027.pay).sort()).toEqual([...ids].sort());
+  const optional = holidays2027.holidays
+    .filter(({ id }) => holidays2027.pay[id] === "optional")
+    .map(({ date }) => date);
+  expect(optional).toEqual(["2027-08-02", "2027-08-31", "2027-12-01"]);
 });
