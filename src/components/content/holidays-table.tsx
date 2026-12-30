@@ -68,7 +68,7 @@ export function HolidaysTable({
 /** Same hatch as weekend days on the calendar, plus the words. */
 function WeekendMark() {
   return (
-    <span className="mt-1 flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap text-ink-muted">
+    <span className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-ink-muted sm:whitespace-nowrap">
       <span
         aria-hidden
         className="size-3 shrink-0 rounded-[3px] bg-day-weekend bg-hatch ring-1 ring-line"
