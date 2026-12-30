@@ -1,4 +1,4 @@
-import { Calculator } from "@/components/calculator/calculator";
+import { UrlCalculator } from "@/components/calculator/url-calculator";
 import { LATEST_YEAR } from "@/components/calculator/config";
 import { Container } from "@/components/ui/container";
 
@@ -14,7 +14,7 @@ export default function Home() {
           vacaciones.
         </p>
       </div>
-      <Calculator />
+      <UrlCalculator />
     </Container>
   );
 }

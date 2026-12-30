@@ -28,6 +28,8 @@ export interface ResultsPanelProps {
   onShow: (index: number, via: PickSource) => void;
   /** Fades the best result in when it changes; never on the first paint. */
   animate?: boolean;
+  /** Share actions for the best result, rendered at the end of its card. */
+  share?: ReactNode;
 }
 
 export type PickSource = "pointer" | "keyboard";
@@ -40,6 +42,7 @@ export function ResultsPanel({
   shownIndex,
   onShow,
   animate = false,
+  share,
 }: ResultsPanelProps) {
   const groupName = useId();
   // Arrow keys also fire a click on radios, so the last input that reached
@@ -73,6 +76,7 @@ export function ResultsPanel({
         recommendation={best}
         animate={animate}
         pick={pick(0, best)}
+        share={share}
       />
       {pickable ? (
         <Alternatives
@@ -89,10 +93,12 @@ function BestResult({
   recommendation,
   animate,
   pick,
+  share,
 }: {
   recommendation: Recommendation;
   animate: boolean;
   pick: ReactNode;
+  share: ReactNode;
 }) {
   const titleId = useId();
   const holidays = holidayNames(recommendation);
@@ -141,6 +147,7 @@ function BestResult({
         ) : null}
       </div>
       {pick ? <div className="mt-5">{pick}</div> : null}
+      {share}
     </section>
   );
 }

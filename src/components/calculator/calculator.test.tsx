@@ -284,7 +284,12 @@ describe("keyboard", () => {
     await user.keyboard("{ArrowUp}");
     expect(within(calendar()).getByText("Tu mejor puente")).toBeDefined();
 
-    // The calendar is a single tab stop: the first day of the period.
+    // Tab leaves the group for the share actions of the best result...
+    for (const name of [/WhatsApp/, /Copiar resumen/, /Copiar enlace/]) {
+      await user.tab();
+      expect(document.activeElement?.textContent).toMatch(name);
+    }
+    // ...and the calendar is a single tab stop: the first day of the period.
     await user.tab();
     expect(document.activeElement?.getAttribute("aria-label")).toBe(
       "sábado 20 de marzo de 2027: fin de semana, dentro del período",

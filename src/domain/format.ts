@@ -29,20 +29,42 @@ export function formatLongDate(date: IsoDate): string {
  * `Del sábado 20 al domingo 28 de marzo de 2027.`
  */
 export function formatDateRange(start: IsoDate, end: IsoDate): string {
+  return rangeSentence(start, end, true);
+}
+
+/**
+ * The same sentence without weekdays, for short texts such as a shared message:
+ * `Del 20 al 28 de marzo de 2027.`
+ */
+export function formatShortDateRange(start: IsoDate, end: IsoDate): string {
+  return rangeSentence(start, end, false);
+}
+
+function rangeSentence(
+  start: IsoDate,
+  end: IsoDate,
+  withWeekday: boolean,
+): string {
   if (end < start) {
     throw new RangeError(`Range ends before it starts: ${start} → ${end}`);
   }
-  if (start === end) return `El ${formatLongDate(start)}.`;
+  const prefix = (date: IsoDate) =>
+    withWeekday ? `${weekdayName(date)} ` : "";
+  const fullDate = (date: IsoDate) => {
+    const parts = parseIsoDate(date);
+    return `${prefix(date)}${parts.day} de ${monthName(parts)} de ${parts.year}`;
+  };
+  if (start === end) return `El ${fullDate(start)}.`;
 
   const from = parseIsoDate(start);
   const to = parseIsoDate(end);
-  let startText = `${weekdayName(start)} ${from.day}`;
+  let startText = `${prefix(start)}${from.day}`;
   if (from.year !== to.year) {
-    startText = formatLongDate(start);
+    startText = fullDate(start);
   } else if (from.month !== to.month) {
     startText += ` de ${monthName(from)}`;
   }
-  return `Del ${startText} al ${formatLongDate(end)}.`;
+  return `Del ${startText} al ${fullDate(end)}.`;
 }
 
 /**

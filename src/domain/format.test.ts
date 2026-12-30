@@ -4,6 +4,7 @@ import {
   formatDateList,
   formatDateRange,
   formatLongDate,
+  formatShortDateRange,
   joinWithAnd,
 } from "./format";
 
@@ -34,6 +35,27 @@ describe("formatDateRange", () => {
 
   test("rejects a range that ends before it starts", () => {
     expect(() => formatDateRange("2027-03-28", "2027-03-20")).toThrow(
+      RangeError,
+    );
+  });
+});
+
+describe("formatShortDateRange", () => {
+  test.each([
+    ["2027-03-20", "2027-03-28", "Del 20 al 28 de marzo de 2027."],
+    ["2027-07-31", "2027-08-03", "Del 31 de julio al 3 de agosto de 2027."],
+    [
+      "2027-12-31",
+      "2028-01-02",
+      "Del 31 de diciembre de 2027 al 2 de enero de 2028.",
+    ],
+    ["2027-09-15", "2027-09-15", "El 15 de setiembre de 2027."],
+  ])("%s → %s", (start, end, expected) => {
+    expect(formatShortDateRange(start, end)).toBe(expected);
+  });
+
+  test("rejects a range that ends before it starts", () => {
+    expect(() => formatShortDateRange("2027-03-28", "2027-03-20")).toThrow(
       RangeError,
     );
   });

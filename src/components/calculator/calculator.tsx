@@ -3,11 +3,18 @@
 import { buildMonth, monthsBetween } from "@/components/calendar/model";
 import { PeriodCalendar } from "@/components/calendar/period-calendar";
 import { rangeSentence } from "@/components/results/copy";
+import { ShareActions } from "@/components/results/share-actions";
 import {
   ResultsPanel,
   type PickSource,
 } from "@/components/results/results-panel";
-import { recommendVacations, type IsoDate } from "@/domain";
+import {
+  configHref,
+  formatShareText,
+  recommendVacations,
+  type IsoDate,
+} from "@/domain";
+import { SITE_URL } from "@/site";
 import { useMemo, useRef, useState } from "react";
 import { CalculatorForm } from "./calculator-form";
 import {
@@ -19,13 +26,23 @@ import {
 } from "./config";
 import { revealIfHidden } from "./reveal";
 
+export interface CalculatorProps {
+  /** Configuration of the first render; read once, on mount. */
+  initialConfig?: CalculatorConfig;
+  /** Called with the whole configuration after every change. */
+  onConfigChange?: (config: CalculatorConfig) => void;
+}
+
 /**
  * Root of the calculator island. The result is a pure function of the
  * configuration, computed during render: the static HTML already carries the
  * default recommendation and hydration renders the very same markup.
  */
-export function Calculator() {
-  const [config, setConfig] = useState<CalculatorConfig>(DEFAULT_CONFIG);
+export function Calculator({
+  initialConfig = DEFAULT_CONFIG,
+  onConfigChange,
+}: CalculatorProps) {
+  const [config, setConfig] = useState<CalculatorConfig>(initialConfig);
   /** Start date of the recommendation on the calendar; the best one if missing. */
   const [shownStart, setShownStart] = useState<IsoDate | null>(null);
   const [changed, setChanged] = useState(false);
@@ -62,9 +79,13 @@ export function Calculator() {
   };
 
   const update = (patch: Partial<CalculatorConfig>) => {
-    setConfig((current) => ({ ...current, ...patch }));
+    const next = { ...config, ...patch };
+    setConfig(next);
     setChanged(true);
+    onConfigChange?.(next);
   };
+
+  const best = recommendations[0];
 
   return (
     <div className="grid gap-8 md:grid-cols-[17rem_minmax(0,1fr)] lg:grid-cols-[17rem_minmax(0,1fr)_minmax(0,1fr)] xl:grid-cols-[19rem_minmax(0,1fr)_minmax(0,1fr)] xl:gap-10">
@@ -76,6 +97,14 @@ export function Calculator() {
         shownIndex={shownIndex}
         onShow={show}
         animate={changed}
+        share={
+          best ? (
+            <ShareActions
+              text={formatShareText(best, SITE_URL)}
+              href={configHref(config)}
+            />
+          ) : null
+        }
       />
       <div
         ref={calendarRef}
