@@ -174,7 +174,7 @@ function DayCell({
   const { icon: Icon, cellClassName } = DAY_STATES[day.state];
 
   return (
-    <td className="relative px-0.5 py-1 sm:p-1">
+    <td className="relative px-0.5 py-1 sm:p-1 lg:px-0.5 lg:py-1 xl:p-1">
       {day.inPeriod ? (
         <span
           aria-hidden

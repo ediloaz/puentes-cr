@@ -85,7 +85,7 @@ export function CalculatorForm({
           decrementLabel="Un día menos"
           incrementLabel="Un día más"
         />
-        <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3">
+        <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3 md:grid-cols-1 md:gap-5">
           <SelectField
             label="Año"
             value={String(config.year)}

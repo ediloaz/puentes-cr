@@ -90,7 +90,7 @@ export function Calculator({
   return (
     <div
       data-calculator
-      className="grid gap-8 md:grid-cols-[17rem_minmax(0,1fr)] lg:grid-cols-[17rem_minmax(0,1fr)_minmax(0,1fr)] xl:grid-cols-[19rem_minmax(0,1fr)_minmax(0,1fr)] xl:gap-10"
+      className="grid gap-8 md:grid-cols-[17rem_minmax(0,1fr)] lg:grid-cols-[17rem_minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-6 xl:grid-cols-[19rem_minmax(0,1fr)_minmax(0,1fr)] xl:gap-10"
     >
       <div className="md:row-span-2 lg:row-span-1">
         <CalculatorForm config={config} holidays={holidays} onChange={update} />
