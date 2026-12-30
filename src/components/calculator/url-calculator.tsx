@@ -9,7 +9,13 @@ import {
   type ParamSource,
 } from "@/domain";
 import { useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { Calculator } from "./calculator";
 import { PENDING_CONFIG_ATTRIBUTE } from "./pending-config";
 
@@ -21,6 +27,12 @@ interface Held {
   /** Bumped to start the calculator over with `config`. */
   generation: number;
 }
+
+/**
+ * The calculator re-renders only from its own state: the island updating its
+ * bookkeeping (hydrated, query read, own changes) leaves it alone.
+ */
+const StableCalculator = memo(Calculator);
 
 const subscribeNever = () => () => {};
 
@@ -72,18 +84,18 @@ export function UrlCalculator() {
       document.documentElement.removeAttribute(PENDING_CONFIG_ATTRIBUTE);
   }, [read]);
 
-  const change = (config: CalculatorConfig) => {
+  const change = useCallback((config: CalculatorConfig) => {
     setHeld((current) => ({
       ...current,
       query: serializeConfigParams(config),
     }));
     replaceUrl(config);
-  };
+  }, []);
 
   return (
     <>
       {hydrated ? <QueryWatcher onQuery={follow} /> : null}
-      <Calculator
+      <StableCalculator
         key={held.generation}
         initialConfig={held.config}
         onConfigChange={change}

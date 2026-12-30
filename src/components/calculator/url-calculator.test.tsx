@@ -3,6 +3,7 @@ import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import type { CalculatorProps } from "./calculator";
 import { PENDING_CONFIG_ATTRIBUTE } from "./pending-config";
 import { UrlCalculator } from "./url-calculator";
 
@@ -22,6 +23,20 @@ vi.mock("next/navigation", () => ({
     return new URLSearchParams(router.search);
   },
 }));
+
+/** Renders of the calculator, counted through a pass-through wrapper. */
+const renders = vi.hoisted(() => ({ count: 0 }));
+
+vi.mock("./calculator", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./calculator")>();
+  return {
+    ...actual,
+    Calculator: (props: CalculatorProps) => {
+      renders.count += 1;
+      return actual.Calculator(props);
+    },
+  };
+});
 
 function open(search: string) {
   window.history.replaceState(null, "", `/${search}`);
@@ -235,6 +250,22 @@ describe("the prerendered calculator", () => {
 
     expect(errors).not.toHaveBeenCalled();
     expect(before?.isConnected).toBe(true);
+    container.remove();
+  });
+
+  test("renders the calculator only once, to hydrate it, on the clean URL", async () => {
+    const container = document.createElement("div");
+    container.innerHTML = prerender();
+    document.body.append(container);
+    window.history.replaceState(null, "", "/");
+    sync();
+    renders.count = 0;
+
+    await act(async () => {
+      hydrateRoot(container, <UrlCalculator />);
+    });
+
+    expect(renders.count).toBe(1);
     container.remove();
   });
 
