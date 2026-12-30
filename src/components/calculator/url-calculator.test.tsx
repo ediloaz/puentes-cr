@@ -1,4 +1,6 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { PENDING_CONFIG_ATTRIBUTE } from "./pending-config";
@@ -8,13 +10,17 @@ import { UrlCalculator } from "./url-calculator";
  * The query the router reports. Like Next, it follows the address, but only
  * once `sync()` says so: after a `replaceState` it lags a render behind.
  */
-const router = vi.hoisted(() => ({ search: "" }));
+const router = vi.hoisted(() => ({ search: "", prerendering: false }));
 const sync = () => {
   router.search = window.location.search;
 };
 
 vi.mock("next/navigation", () => ({
-  useSearchParams: () => new URLSearchParams(router.search),
+  useSearchParams: () => {
+    // Like a static prerender, which has no query to give.
+    if (router.prerendering) throw new Error("useSearchParams in prerender");
+    return new URLSearchParams(router.search);
+  },
 }));
 
 function open(search: string) {
@@ -194,5 +200,60 @@ describe("the dimmed default", () => {
     expect(
       document.documentElement.hasAttribute(PENDING_CONFIG_ATTRIBUTE),
     ).toBe(false);
+  });
+});
+
+describe("the prerendered calculator", () => {
+  const prerender = () => {
+    router.prerendering = true;
+    try {
+      return renderToString(<UrlCalculator />);
+    } finally {
+      router.prerendering = false;
+    }
+  };
+
+  test("renders the default without reading the URL", () => {
+    const html = prerender();
+    expect(html).toContain(
+      "¡Disfrutá 9 días libres usando solamente 3 días de vacaciones!",
+    );
+  });
+
+  test("is hydrated as is, keeping its nodes, on the clean URL", async () => {
+    const container = document.createElement("div");
+    container.innerHTML = prerender();
+    document.body.append(container);
+    window.history.replaceState(null, "", "/");
+    sync();
+    const before = container.querySelector("h2[id]");
+    const errors = vi.fn();
+
+    await act(async () => {
+      hydrateRoot(container, <UrlCalculator />, { onRecoverableError: errors });
+    });
+
+    expect(errors).not.toHaveBeenCalled();
+    expect(before?.isConnected).toBe(true);
+    container.remove();
+  });
+
+  test("shows the configured result once hydrated", async () => {
+    const container = document.createElement("div");
+    container.innerHTML = prerender();
+    document.body.append(container);
+    window.history.replaceState(null, "", "/?dias=1&mes=8");
+    sync();
+    const errors = vi.fn();
+
+    await act(async () => {
+      hydrateRoot(container, <UrlCalculator />, { onRecoverableError: errors });
+    });
+
+    expect(errors).not.toHaveBeenCalled();
+    expect(container.textContent).toContain(
+      "¡Disfrutá 4 días libres usando solamente 1 día de vacaciones!",
+    );
+    container.remove();
   });
 });
