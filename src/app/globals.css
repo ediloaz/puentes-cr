@@ -1,0 +1,156 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens. The default Tailwind palette, radii and shadows are reset on
+ * purpose: components can only use the semantic names below.
+ */
+@theme {
+  --color-*: initial;
+
+  /* Surfaces */
+  --color-canvas: #fbf8f2;
+  --color-surface: #ffffff;
+  --color-sunken: #f3eee4;
+  --color-line: #e4ddcf;
+  --color-line-strong: #6e7d76;
+
+  /* Text */
+  --color-ink: #12302a;
+  --color-ink-muted: #4c5f58;
+
+  /* Brand */
+  --color-primary: #156b52;
+  --color-primary-hover: #0f5742;
+  --color-primary-soft: #e1f0e8;
+  --color-on-primary: #ffffff;
+  --color-accent: #0b7179;
+  --color-accent-soft: #daf1ef;
+  --color-on-accent-soft: #0a4d52;
+  --color-ocean: #1b5a8a;
+  --color-sun: #f5b841;
+  --color-sun-soft: #fdefd0;
+  --color-on-sun-soft: #6b4206;
+  --color-coral: #b4472a;
+  --color-focus: #0b7179;
+
+  /* Day states of the calendar (each one also has a non-color cue) */
+  --color-day-workday: #ffffff;
+  --color-day-workday-ink: #12302a;
+  --color-day-weekend: #f1ece2;
+  --color-day-weekend-hatch: #e2dacb;
+  --color-day-weekend-ink: #4c5f58;
+  --color-day-holiday: #d3eeeb;
+  --color-day-holiday-ink: #0a4d52;
+  --color-day-vacation: #f5b841;
+  --color-day-vacation-ink: #3a2604;
+  --color-day-period: #e1f0e8;
+  --color-day-period-edge: #156b52;
+
+  /* Illustration fills (decorative only, never behind text) */
+  --color-scene-sky: #fdefd0;
+  --color-scene-far: #cfe5d9;
+  --color-scene-near: #a9d2bd;
+  --color-scene-sea: #bfe6e2;
+  --color-scene-foam: #fbf8f2;
+
+  --font-*: initial;
+
+  --radius-*: initial;
+  --radius-xs: 0.375rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --radius-pill: 999px;
+
+  --shadow-*: initial;
+  --shadow-soft:
+    0 1px 2px rgb(18 48 42 / 0.06), 0 4px 14px -6px rgb(18 48 42 / 0.12);
+  --shadow-raised:
+    0 1px 2px rgb(18 48 42 / 0.05), 0 18px 40px -18px rgb(18 48 42 / 0.28);
+  --shadow-thumb: 0 1px 3px rgb(18 48 42 / 0.3);
+
+  /* Sizes: 44 px main controls, 36 px compact ones, 24 px minimum target */
+  --spacing-control: 2.75rem;
+  --spacing-control-sm: 2.25rem;
+  --spacing-tap: 1.5rem;
+  --container-page: 76rem;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-rise: rise var(--motion-base) var(--ease-out-soft) both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+}
+
+@theme inline {
+  --font-sans:
+    var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+}
+
+/* Weekend cells: diagonal hatch, so the state never relies on color alone. */
+@utility bg-hatch {
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--color-day-weekend-hatch) 0 2px,
+    transparent 2px 7px
+  );
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --motion-fast: 140ms;
+    --motion-base: 240ms;
+  }
+
+  html {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-accent-soft);
+    color: var(--color-ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-base: 0ms;
+  }
+
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

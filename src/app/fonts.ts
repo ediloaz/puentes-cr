@@ -1,0 +1,15 @@
+import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
+
+/** Display face: headings and large numbers. */
+export const fraunces = Fraunces({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-fraunces",
+});
+
+/** Text face: interface and body copy. */
+export const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-jakarta",
+});
