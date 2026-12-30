@@ -61,6 +61,29 @@ describe("share actions", () => {
     expect(screen.getByRole("status").textContent).toBe("Enlace copiado.");
   });
 
+  test("copying twice in a row is announced twice", async () => {
+    const user = setup(() => Promise.resolve());
+    const region = screen.getByRole("status");
+    const announced: string[] = [];
+    const observer = new MutationObserver((records) => {
+      for (const record of records) {
+        record.addedNodes.forEach((node) => {
+          if (node.textContent) announced.push(node.textContent);
+        });
+      }
+    });
+    observer.observe(region, { childList: true, subtree: true });
+
+    const button = screen.getByRole("button", { name: "Copiar resumen" });
+    await user.click(button);
+    await user.click(button);
+    await act(() => Promise.resolve());
+    observer.disconnect();
+
+    expect(announced).toEqual(["Resumen copiado.", "Resumen copiado."]);
+    expect(region.textContent).toBe("Resumen copiado.");
+  });
+
   test("the confirmation goes away after a few seconds", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const user = setup(() => Promise.resolve());

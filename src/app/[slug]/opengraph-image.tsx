@@ -1,4 +1,5 @@
 import { OG_SIZE, OgCard } from "@/components/brand/og-card";
+import { ogFonts } from "@/components/brand/og-fonts";
 import { contentPages, contentPageSlug, parseContentSlug } from "@/domain";
 import { contentPageCopy, SITE_NAME } from "@/seo/pages";
 import { ImageResponse } from "next/og";
@@ -23,6 +24,6 @@ export default async function Image({
   const copy = contentPageCopy(page);
   return new ImageResponse(
     <OgCard title={copy.heading} subtitle={copy.blurb} />,
-    size,
+    { ...size, fonts: [...(await ogFonts())] },
   );
 }

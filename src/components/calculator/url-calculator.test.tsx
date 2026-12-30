@@ -1,18 +1,26 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { PENDING_CONFIG_ATTRIBUTE } from "./pending-config";
 import { UrlCalculator } from "./url-calculator";
 
-const location = vi.hoisted(() => ({ search: "" }));
+/**
+ * The query the router reports. Like Next, it follows the address, but only
+ * once `sync()` says so: after a `replaceState` it lags a render behind.
+ */
+const router = vi.hoisted(() => ({ search: "" }));
+const sync = () => {
+  router.search = window.location.search;
+};
 
 vi.mock("next/navigation", () => ({
-  useSearchParams: () => new URLSearchParams(location.search),
+  useSearchParams: () => new URLSearchParams(router.search),
 }));
 
 function open(search: string) {
-  location.search = search;
   window.history.replaceState(null, "", `/${search}`);
-  render(<UrlCalculator />);
+  sync();
+  return render(<UrlCalculator />);
 }
 
 const bestResult = () =>
@@ -117,7 +125,74 @@ describe("the URL follows the configuration", () => {
     await user.click(screen.getByRole("button", { name: "Copiar enlace" }));
 
     expect(writeText).toHaveBeenCalledWith(
-      `${window.location.origin}/?dias=1&mes=8`,
+      `${window.location.origin}/?dias=1&anio=2027&mes=8`,
     );
+  });
+});
+
+describe("following links inside the page", () => {
+  test("a link to /?mes=3 reconfigures the mounted calculator", () => {
+    const { rerender } = open("");
+    expect(
+      (screen.getByRole("radio", { name: "Todo el año" }) as HTMLInputElement)
+        .checked,
+    ).toBe(true);
+
+    // What a client navigation to `/?mes=3` does to the address and the hook.
+    window.history.pushState(null, "", "/?mes=3");
+    sync();
+    rerender(<UrlCalculator />);
+
+    expect((screen.getByLabelText("Mes") as HTMLSelectElement).value).toBe("3");
+    expect(headline()).toBe(
+      "¡Disfrutá 9 días libres usando solamente 3 días de vacaciones!",
+    );
+    expect(bestResult().textContent).toContain("22, 23 y 24 de marzo");
+  });
+
+  test("its own changes keep the calculator mounted, focus included", async () => {
+    const user = userEvent.setup();
+    const { rerender } = open("?mes=8");
+    const more = screen.getByRole("button", { name: "Un día más" });
+
+    // The calculator renders with the router still on the old query…
+    await user.click(more);
+    expect(more.isConnected).toBe(true);
+    // …and again once the router catches up.
+    sync();
+    rerender(<UrlCalculator />);
+    await user.click(more);
+    sync();
+    rerender(<UrlCalculator />);
+
+    expect(window.location.search).toBe("?dias=5&mes=8");
+    expect(more.isConnected).toBe(true);
+    expect(document.activeElement).toBe(more);
+  });
+
+  test("an address that means the same configuration changes nothing", async () => {
+    const user = userEvent.setup();
+    const { rerender } = open("?dias=4");
+    const more = screen.getByRole("button", { name: "Un día más" });
+    await user.click(more);
+    sync();
+    rerender(<UrlCalculator />);
+
+    // Same configuration, written another way.
+    window.history.replaceState(null, "", "/?jornada=lv&dias=5&utm_source=x");
+    sync();
+    rerender(<UrlCalculator />);
+
+    expect(more.isConnected).toBe(true);
+  });
+});
+
+describe("the dimmed default", () => {
+  test("is lit again once the configured calculator is on screen", () => {
+    document.documentElement.setAttribute(PENDING_CONFIG_ATTRIBUTE, "");
+    open("?dias=1&mes=8");
+    expect(
+      document.documentElement.hasAttribute(PENDING_CONFIG_ATTRIBUTE),
+    ).toBe(false);
   });
 });

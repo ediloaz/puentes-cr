@@ -14,6 +14,7 @@ import {
   contentPageCopy,
   crumbsOf,
   homeCopy,
+  pastYearsOf,
   relatedPagesOf,
   yearPagesCopy,
 } from "./pages";
@@ -207,5 +208,17 @@ describe("sitemap and robots", () => {
     expect(absoluteUrl("/sitemap.xml")).toBe(
       "https://puentes.ediloaz.com/sitemap.xml",
     );
+  });
+});
+
+describe("past years", () => {
+  test("only years before the given one, newest first", () => {
+    expect(pastYearsOf(2029, [2027, 2028, 2029])).toEqual([2028, 2027]);
+    expect(pastYearsOf(2028, [2027, 2028, 2029])).toEqual([2027]);
+  });
+
+  test("a single year has no past", () => {
+    expect(pastYearsOf(2027, [2027])).toEqual([]);
+    expect(pastYearsOf(2027)).toEqual([]);
   });
 });

@@ -107,6 +107,17 @@ export function yearPagesCopy(year: number): PageCopy[] {
   return kinds.map((kind) => contentPageCopy({ kind, year }));
 }
 
+/**
+ * Years with data before `year`, newest first. Their pages stay online, so
+ * the calculator of the latest year keeps linking them.
+ */
+export function pastYearsOf(
+  year: number,
+  years: readonly number[] = AVAILABLE_YEARS,
+): number[] {
+  return years.filter((candidate) => candidate < year).sort((a, b) => b - a);
+}
+
 /** Every page of the year except the current one, the calculator first. */
 export function relatedPagesOf(path: string, year: number): PageCopy[] {
   return [homeCopy(year), ...yearPagesCopy(year)].filter(

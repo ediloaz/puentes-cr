@@ -105,17 +105,28 @@ export function parseConfigParams(
   return { vacationDays, year, month, workWeek, workedHolidayIds };
 }
 
+export interface SerializeOptions {
+  /**
+   * Writes `anio` also when it is the default year. The default moves to the
+   * latest year with data, so a link meant to outlive it must pin its year.
+   */
+  readonly pinYear?: boolean;
+}
+
 /**
  * The query string of a configuration, without `?`. Defaults are left out,
  * so the default configuration is the empty string and its URL stays clean.
  * Holiday ids follow the calendar order of their year.
  */
-export function serializeConfigParams(config: CalculatorConfig): string {
+export function serializeConfigParams(
+  config: CalculatorConfig,
+  { pinYear = false }: SerializeOptions = {},
+): string {
   const entries: [string, string][] = [];
   if (config.vacationDays !== DEFAULT_CONFIG.vacationDays) {
     entries.push([CONFIG_PARAMS.vacationDays, String(config.vacationDays)]);
   }
-  if (config.year !== DEFAULT_CONFIG.year) {
+  if (pinYear || config.year !== DEFAULT_CONFIG.year) {
     entries.push([CONFIG_PARAMS.year, String(config.year)]);
   }
   if (config.month !== DEFAULT_CONFIG.month) {
@@ -146,4 +157,13 @@ export function serializeConfigParams(config: CalculatorConfig): string {
 export function configHref(config: CalculatorConfig, path = "/"): string {
   const query = serializeConfigParams(config);
   return query ? `${path}?${query}` : path;
+}
+
+/**
+ * Link to share a configuration: like `configHref`, but it always carries
+ * `anio`, so a link from 2027 keeps opening 2027 once a later year exists.
+ * `sharedConfigHref(DEFAULT_CONFIG)` → `/?anio=2027`.
+ */
+export function sharedConfigHref(config: CalculatorConfig, path = "/"): string {
+  return `${path}?${serializeConfigParams(config, { pinYear: true })}`;
 }

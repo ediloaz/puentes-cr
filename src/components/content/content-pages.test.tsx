@@ -4,6 +4,7 @@ import { BridgesPage } from "./bridges-page";
 import { HolidaysPage } from "./holidays-page";
 import { HolyWeekPage } from "./holy-week-page";
 import { HomeContent } from "./home-content";
+import { PastYears } from "./past-years";
 
 const jsonLdTypes = (container: HTMLElement) =>
   [...container.querySelectorAll('script[type="application/ld+json"]')].flatMap(
@@ -123,5 +124,36 @@ describe("home content", () => {
     expect(
       screen.getByRole("heading", { name: "Preguntas frecuentes" }),
     ).toBeDefined();
+  });
+});
+
+describe("past years", () => {
+  test("with a single year there is no block", () => {
+    render(<HomeContent year={2027} />);
+    expect(
+      screen.queryByRole("heading", { name: "Años anteriores" }),
+    ).toBeNull();
+  });
+
+  test("links every page of every earlier year", () => {
+    const { container } = render(<PastYears years={[2027]} />);
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Años anteriores" }),
+    ).toBeDefined();
+    expect(
+      screen.getByRole("heading", { level: 3, name: "2027" }),
+    ).toBeDefined();
+    expect(
+      [...container.querySelectorAll("a")].map((a) => a.getAttribute("href")),
+    ).toEqual([
+      "/feriados-costa-rica-2027",
+      "/semana-santa-2027",
+      "/puentes-2027",
+    ]);
+  });
+
+  test("renders nothing without earlier years", () => {
+    const { container } = render(<PastYears years={[]} />);
+    expect(container.innerHTML).toBe("");
   });
 });

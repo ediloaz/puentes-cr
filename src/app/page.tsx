@@ -1,3 +1,4 @@
+import { PendingConfigScript } from "@/components/calculator/pending-config";
 import { UrlCalculator } from "@/components/calculator/url-calculator";
 import { HomeContent } from "@/components/content/home-content";
 import { JsonLd } from "@/components/content/json-ld";
@@ -36,6 +37,7 @@ export default function Home() {
           vacaciones.
         </p>
       </div>
+      <PendingConfigScript />
       <UrlCalculator />
       <HomeContent year={LATEST_YEAR} />
     </Container>

@@ -68,4 +68,22 @@ describe("formatShareText", () => {
       "¡Encontré cómo disfrutar 1 día libre usando solo 1 día de vacaciones!",
     );
   });
+
+  test("the text names the year of every result, so it never depends on the default", () => {
+    const months = [undefined, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const;
+    for (const month of months) {
+      for (const vacationDays of [1, 3, 10]) {
+        const results = recommendVacations({
+          year: 2027,
+          vacationDays,
+          workWeek: "mon-fri",
+          ...(month ? { month } : {}),
+        });
+        for (const result of results) {
+          const range = formatShareText(result, SITE).split("\n")[2];
+          expect(range).toMatch(/ de 20(27|28)\.$/);
+        }
+      }
+    }
+  });
 });

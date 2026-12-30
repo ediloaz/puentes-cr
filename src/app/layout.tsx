@@ -31,7 +31,12 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="es-CR" className={`${fraunces.variable} ${jakarta.variable}`}>
+    // The home page may mark `<html>` before hydration (pending-config).
+    <html
+      lang="es-CR"
+      className={`${fraunces.variable} ${jakarta.variable}`}
+      suppressHydrationWarning
+    >
       <body className="flex min-h-dvh flex-col">
         <a
           href="#contenido"

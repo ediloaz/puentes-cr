@@ -1,9 +1,16 @@
 "use client";
 
-import { configHref, parseConfigParams, type CalculatorConfig } from "@/domain";
+import {
+  configHref,
+  parseConfigParams,
+  serializeConfigParams,
+  type CalculatorConfig,
+  type ParamSource,
+} from "@/domain";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { Calculator } from "./calculator";
+import { PENDING_CONFIG_ATTRIBUTE } from "./pending-config";
 
 /**
  * The calculator, configured from the query string and keeping it in sync.
@@ -20,12 +27,44 @@ export function UrlCalculator() {
   );
 }
 
+/** The configuration a query string stands for, as the calculator writes it. */
+const queryOf = (params: ParamSource | null) =>
+  serializeConfigParams(parseConfigParams(params));
+
 function CalculatorFromUrl() {
   const searchParams = useSearchParams();
-  // Read once: afterwards the calculator owns the state and writes the URL.
-  const [initialConfig] = useState(() => parseConfigParams(searchParams));
+  const query = queryOf(searchParams);
+  // The calculator owns the state and writes the URL. The router catches up
+  // with `replaceState` a render later, so the URL alone cannot tell a change
+  // of ours from a link: only a new query that differs from the
+  // configuration held, such as `/?mes=3` followed inside the page, starts
+  // the calculator over.
+  const [seenQuery, setSeenQuery] = useState(query);
+  const [heldQuery, setHeldQuery] = useState(query);
+  const [generation, setGeneration] = useState(0);
+  if (query !== seenQuery) {
+    setSeenQuery(query);
+    if (query !== heldQuery) {
+      setHeldQuery(query);
+      setGeneration(generation + 1);
+    }
+  }
+
+  useEffect(() => {
+    document.documentElement.removeAttribute(PENDING_CONFIG_ATTRIBUTE);
+  }, []);
+
+  const change = (config: CalculatorConfig) => {
+    setHeldQuery(serializeConfigParams(config));
+    replaceUrl(config);
+  };
+
   return (
-    <Calculator initialConfig={initialConfig} onConfigChange={replaceUrl} />
+    <Calculator
+      key={generation}
+      initialConfig={parseConfigParams(searchParams)}
+      onConfigChange={change}
+    />
   );
 }
 

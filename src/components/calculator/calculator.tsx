@@ -9,9 +9,9 @@ import {
   type PickSource,
 } from "@/components/results/results-panel";
 import {
-  configHref,
   formatShareText,
   recommendVacations,
+  sharedConfigHref,
   type IsoDate,
 } from "@/domain";
 import { SITE_URL } from "@/site";
@@ -88,7 +88,10 @@ export function Calculator({
   const best = recommendations[0];
 
   return (
-    <div className="grid gap-8 md:grid-cols-[17rem_minmax(0,1fr)] lg:grid-cols-[17rem_minmax(0,1fr)_minmax(0,1fr)] xl:grid-cols-[19rem_minmax(0,1fr)_minmax(0,1fr)] xl:gap-10">
+    <div
+      data-calculator
+      className="grid gap-8 md:grid-cols-[17rem_minmax(0,1fr)] lg:grid-cols-[17rem_minmax(0,1fr)_minmax(0,1fr)] xl:grid-cols-[19rem_minmax(0,1fr)_minmax(0,1fr)] xl:gap-10"
+    >
       <div className="md:row-span-2 lg:row-span-1">
         <CalculatorForm config={config} holidays={holidays} onChange={update} />
       </div>
@@ -101,7 +104,7 @@ export function Calculator({
           best ? (
             <ShareActions
               text={formatShareText(best, SITE_URL)}
-              href={configHref(config)}
+              href={sharedConfigHref(config)}
             />
           ) : null
         }

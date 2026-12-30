@@ -19,10 +19,14 @@ export interface ShareActionsProps {
 
 type Copied = "text" | "link";
 
+/**
+ * `id` grows with every attempt: the message is a new node each time, so
+ * copying the same thing twice is announced twice.
+ */
 type Status =
   | { kind: "idle" }
-  | { kind: "copied"; what: Copied }
-  | { kind: "manual"; what: Copied; value: string };
+  | { kind: "copied"; id: number; what: Copied }
+  | { kind: "manual"; id: number; what: Copied; value: string };
 
 const COPIED_MESSAGES: Record<Copied, string> = {
   text: "Resumen copiado.",
@@ -63,6 +67,7 @@ export function ShareActions({ text, href }: ShareActionsProps) {
   const titleId = useId();
   const canShare = useCanShare();
   const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const attempts = useRef(0);
 
   useEffect(() => {
     if (status.kind !== "copied") return;
@@ -75,8 +80,11 @@ export function ShareActions({ text, href }: ShareActionsProps) {
 
   const copy = async (what: Copied, value: string) => {
     const copied = await writeToClipboard(value);
+    const id = ++attempts.current;
     setStatus(
-      copied ? { kind: "copied", what } : { kind: "manual", what, value },
+      copied
+        ? { kind: "copied", id, what }
+        : { kind: "manual", id, what, value },
     );
   };
 
@@ -154,10 +162,13 @@ export function ShareActions({ text, href }: ShareActionsProps) {
         role="status"
         className="mt-2 min-h-5 text-sm text-ink-muted empty:mt-0 empty:min-h-0"
       >
-        {status.kind === "copied" ? COPIED_MESSAGES[status.what] : null}
-        {status.kind === "manual"
-          ? "No pudimos copiarlo. Está seleccionado abajo: copialo desde ahí."
-          : null}
+        {status.kind === "idle" ? null : (
+          <span key={status.id}>
+            {status.kind === "copied"
+              ? COPIED_MESSAGES[status.what]
+              : "No pudimos copiarlo. Está seleccionado abajo: copialo desde ahí."}
+          </span>
+        )}
       </p>
       {status.kind === "manual" ? (
         <ManualCopy

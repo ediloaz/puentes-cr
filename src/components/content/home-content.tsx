@@ -12,10 +12,12 @@ import {
   type WorkWeek,
 } from "@/domain";
 import { homeFaqs } from "@/seo/faqs";
-import { yearPagesCopy } from "@/seo/pages";
+import { pastYearsOf, yearPagesCopy } from "@/seo/pages";
 import { ArrowRight } from "lucide-react";
+import Link from "next/link";
 import { ContentSection } from "./content-section";
 import { FaqList } from "./faq-list";
+import { PastYears } from "./past-years";
 import { RelatedPages } from "./related-pages";
 
 interface Example {
@@ -37,9 +39,9 @@ const EXAMPLES: readonly Example[] = [
 ];
 
 /**
- * Indexable copy under the calculator: worked examples, questions and the
- * year's guides. The examples are plain links on purpose: a full load is
- * what makes the calculator read the new parameters.
+ * Indexable copy under the calculator: worked examples, questions, the
+ * year's guides and those of earlier years. The examples navigate within the
+ * page: the calculator follows the new parameters without a reload.
  */
 export function HomeContent({ year }: { year: number }) {
   const examples = EXAMPLES.flatMap((example) => {
@@ -68,7 +70,7 @@ export function HomeContent({ year }: { year: number }) {
         <ul className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
           {examples.map(({ label, href, best }) => (
             <li key={href}>
-              <a
+              <Link
                 href={href}
                 className="group inline-flex min-h-tap items-center gap-1.5 rounded-xs font-semibold text-ocean underline-offset-4 hover:underline"
               >
@@ -77,7 +79,7 @@ export function HomeContent({ year }: { year: number }) {
                   aria-hidden
                   className="size-4 transition-transform duration-(--motion-fast) group-hover:translate-x-0.5"
                 />
-              </a>
+              </Link>
               <p className="text-ink">{summary(best)}.</p>
               <p className="text-sm text-ink-muted">
                 {rangeSentence(best)} Solicitá: {requestedDates(best)}.
@@ -88,6 +90,7 @@ export function HomeContent({ year }: { year: number }) {
       </ContentSection>
       <FaqList faqs={homeFaqs(year)} />
       <RelatedPages title={`Guías de ${year}`} pages={yearPagesCopy(year)} />
+      <PastYears years={pastYearsOf(year)} />
     </div>
   );
 }

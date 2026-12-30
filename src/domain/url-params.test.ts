@@ -5,6 +5,7 @@ import {
   DEFAULT_CONFIG,
   parseConfigParams,
   serializeConfigParams,
+  sharedConfigHref,
   type CalculatorConfig,
 } from "./url-params";
 
@@ -167,12 +168,51 @@ describe("round trip", () => {
     },
   );
 
+  test.each(configs.map((value) => [sharedConfigHref(value), value]))(
+    "the shared link '%s' reads back the same configuration",
+    (href, value) => {
+      const url = new URL(href as string, "https://example.com");
+      expect(url.searchParams.get("anio")).toBe(String(DEFAULT_CONFIG.year));
+      expect(parseConfigParams(url.searchParams)).toEqual(value);
+    },
+  );
+
   test("serializing a parsed query normalizes it", () => {
     expect(
       serializeConfigParams(
         parse("sin=navidad,ano-nuevo,navidad&jornada=lv&dias=3&mes=2"),
       ),
     ).toBe("mes=2&sin=ano-nuevo,navidad");
+  });
+});
+
+describe("pinning the year", () => {
+  test("writes the default year only when asked", () => {
+    expect(serializeConfigParams(DEFAULT_CONFIG, { pinYear: true })).toBe(
+      `anio=${DEFAULT_CONFIG.year}`,
+    );
+    expect(
+      serializeConfigParams(config({ vacationDays: 1, month: 8 }), {
+        pinYear: true,
+      }),
+    ).toBe(`dias=1&anio=${DEFAULT_CONFIG.year}&mes=8`);
+  });
+
+  test("an explicit year is written once", () => {
+    expect(
+      serializeConfigParams(config({ year: 2026 }), { pinYear: true }),
+    ).toBe("anio=2026");
+  });
+});
+
+describe("sharedConfigHref", () => {
+  test("always carries the year, also for the default configuration", () => {
+    expect(sharedConfigHref(DEFAULT_CONFIG)).toBe(
+      `/?anio=${DEFAULT_CONFIG.year}`,
+    );
+    expect(sharedConfigHref(config({ month: 3 }), "/calculadora")).toBe(
+      `/calculadora?anio=${DEFAULT_CONFIG.year}&mes=3`,
+    );
   });
 });
 

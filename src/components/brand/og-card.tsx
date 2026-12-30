@@ -1,4 +1,5 @@
 import { LogoMark } from "./logo";
+import { OG_FONT_FAMILY } from "./og-fonts";
 
 /** Literal colors: CSS variables do not reach the image renderer. */
 const COLORS = {
@@ -15,7 +16,7 @@ export const OG_SIZE = { width: 1200, height: 630 } as const;
 
 /**
  * Social card rendered at build time: the brand, the page title and a quiet
- * coastline. Layout uses only flexbox, the subset the renderer supports.
+ * coastline, in the display face (`ogFonts`). Layout uses only flexbox, the subset the renderer supports.
  */
 export function OgCard({
   title,
@@ -34,12 +35,19 @@ export function OgCard({
         position: "relative",
         background: COLORS.canvas,
         padding: "64px 72px",
-        fontFamily: "Geist",
+        fontFamily: OG_FONT_FAMILY,
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
         <LogoMark size={72} />
-        <div style={{ display: "flex", fontSize: 44, color: COLORS.ink }}>
+        <div
+          style={{
+            display: "flex",
+            fontSize: 44,
+            fontWeight: 600,
+            color: COLORS.ink,
+          }}
+        >
           Puentes&nbsp;
           <span style={{ color: COLORS.primary }}>CR</span>
         </div>
@@ -55,6 +63,7 @@ export function OgCard({
         <div
           style={{
             fontSize: 72,
+            fontWeight: 600,
             lineHeight: 1.08,
             color: COLORS.ink,
             letterSpacing: -1.5,
@@ -66,6 +75,7 @@ export function OgCard({
           style={{
             marginTop: 24,
             fontSize: 32,
+            fontWeight: 400,
             lineHeight: 1.3,
             color: COLORS.muted,
           }}
